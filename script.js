@@ -10,6 +10,6 @@ document.addEventListener("DOMContentLoaded", function() {
     sleep(1000).then (() => {document.getElementById("rbx").style.opacity = "1";});
     sleep(2000).then (() => {document.getElementById("a").style.opacity = "1";});
   };
-  cssFile.href = "style.css";
+  cssFile.href = "oldstyle.css";
   document.head.appendChild(cssFile);
 });
