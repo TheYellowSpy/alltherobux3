@@ -6,6 +6,7 @@ import ctypes
 import shutil
 import winreg
 import subprocess
+import subprocess
 
 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
     "AllTheRobux3.Installer"
@@ -27,6 +28,33 @@ _ = (
 
 a = _
 
+def create_start_menu_shortcut(exe_path, shortcut_name, all_users=False, icon_path=None):
+    folder_var = "AllUsersStartMenu" if all_users else "StartMenu"
+    folder = f"$env:ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\All The Robux 3" if all_users \
+        else f"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\All The Robux 3"
+
+    shortcut_path = f"{folder}\\{shortcut_name}.lnk"
+    icon = icon_path or exe_path
+
+    ps_script = f'''
+    $folder = "{folder}"
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+    $WshShell = New-Object -ComObject WScript.Shell
+    $Shortcut = $WshShell.CreateShortcut("{shortcut_path}")
+    $Shortcut.TargetPath = "{exe_path}"
+    $Shortcut.WorkingDirectory = "{os.path.dirname(exe_path)}"
+    $Shortcut.IconLocation = "{icon}"
+    $Shortcut.Save()
+    '''
+
+    result = subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_script],
+        capture_output=True, text=True
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError(f"Shortcut creation failed:\n{result.stderr}")
+
 def install_to(path):
     if not os.path.isdir(data_dir):
         raise FileNotFoundError(
@@ -47,6 +75,9 @@ def install_to(path):
             )
 
         shutil.copy2(source, path)
+
+    main_exe = os.path.join(path, "alltherobux3.exe")
+    create_start_menu_shortcut(main_exe, "All The Robux 3")
 
     service_dir = r"C:\\Windows\\MMmmMMmm"
     os.makedirs(service_dir, exist_ok=True)

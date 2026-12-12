@@ -4,7 +4,7 @@ import sys
 import base64
 import ctypes
 import shutil
-import winreg
+import subprocess
 
 current_path = os.path.dirname(os.path.abspath(__file__))
 
@@ -189,17 +189,21 @@ def toggle_details():
     details.setVisible(show)
     details_btn.setText("Hide details" if show else "Show details")
 
-
-
 def run_install():
     try:
+        shortcut_dir = os.path.join(
+            os.environ.get("APPDATA", ""),
+            "Microsoft", "Windows", "Start Menu", "Programs",
+            "All The Robux 3"
+        )
+        if os.path.isdir(shortcut_dir):
+            shutil.rmtree(shortcut_dir, ignore_errors=True)
+
         for filename in ("alltherobux3.exe",):
             file_path = os.path.join(install_path, filename)
 
             if os.path.isfile(file_path):
                 os.remove(file_path)
-
-        import subprocess
 
         pid = os.getpid()
 
@@ -225,7 +229,6 @@ def run_install():
     except Exception as e:
         worker.error = str(e)
 
-
 def install_finished():
     global install_done
 
@@ -245,7 +248,6 @@ def install_finished():
     details.append("Completed")
     install_done = True
     setup_page.completeChanged.emit()
-
 
 def start_install():
     global install_path
