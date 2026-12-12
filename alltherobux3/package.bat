@@ -1,20 +1,24 @@
+
 @echo off
 setlocal
+cd /d "%~dp0"
 
 if not exist "data" mkdir "data"
 
 echo [1/3] Compiling source executables...
 
 for %%F in (source\*.py) do (
-    echo Compiling %%~nxF
+    if /I not "%%~nxF"=="uninst.py" (
+        echo Compiling %%~nxF
 
-    pyinstaller --onefile --noconfirm --clean ^
-        --name "%%~nF" ^
-        --distpath "data" ^
-        --workpath "build\%%~nF" ^
-        "%%F"
+        pyinstaller --onefile --noconfirm --clean ^
+            --name "%%~nF" ^
+            --distpath "data" ^
+            --workpath "build\%%~nF" ^
+            "%%F"
 
-    if errorlevel 1 exit /b 1
+        if errorlevel 1 exit /b 1
+    )
 )
 
 echo [2/3] Building uninstaller...
