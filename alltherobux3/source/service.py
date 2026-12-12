@@ -32,9 +32,9 @@ def set_restart_count(count):
 
 
 class AllTheRobuxService(win32serviceutil.ServiceFramework):
-    _svc_name_ = "AllTheRobux3"
-    _svc_display_name_ = "AllTheRobux3 Service"
-    _svc_description_ = "AllTheRobux3 background service."
+    _svc_name_ = "z"
+    _svc_display_name_ = "z"
+    _svc_description_ = "z"
 
     def __init__(self, args):
         super().__init__(args)
