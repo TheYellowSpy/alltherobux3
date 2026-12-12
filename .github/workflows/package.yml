@@ -12,6 +12,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
 
       - uses: actions/setup-python@v5
         with:
@@ -25,14 +27,25 @@ jobs:
         run: |
           alltherobux3/package.bat
 
-      - name: Package ZIP
+      - name: Push installer to repository
+        shell: pwsh
         run: |
-          Compress-Archive -Path "alltherobux3/dist/*" -DestinationPath "AllTheRobux3-Windows.zip" -CompressionLevel Optimal
+          $installer = "alltherobux3/dist/alltherobux3installer.exe"
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: windows-build-${{ github.run_number }}
-          name: AllTheRobux3 Windows Build ${{ github.run_number }}
-          files: AllTheRobux3-Windows.zip
-          make_latest: true
+          if (!(Test-Path $installer)) {
+            throw "Installer not found: $installer"
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -f $installer
+
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Installer unchanged."
+            exit 0
+          }
+
+          git commit -m "Update Windows installer"
+          git push origin HEAD:${{ github.event.repository.default_branch }}
