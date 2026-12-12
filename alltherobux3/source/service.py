@@ -52,10 +52,6 @@ class AllTheRobuxService(win32serviceutil.ServiceFramework):
         count = get_restart_count() + 1
         set_restart_count(count)
 
-        servicemanager.LogInfoMsg(
-            f"AllTheRobux3 started. Start count: {count}"
-        )
-
         if count == 3:
             after_two_restarts()
 
