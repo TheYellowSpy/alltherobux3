@@ -23,7 +23,7 @@ pyinstaller --onefile --uac-admin --windowed --noconfirm --clean ^
     --name "uninst" ^
     --distpath "data" ^
     --workpath "build\uninst" ^
-    "uninst.py"
+    "source\uninst.py"
 
 if errorlevel 1 exit /b 1
 
