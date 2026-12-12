@@ -1,8 +1,10 @@
-
 name: Package Windows
 
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -23,8 +25,14 @@ jobs:
         run: |
           alltherobux3/package.bat
 
-      - name: Upload installer
-        uses: actions/upload-artifact@v4
+      - name: Package ZIP
+        run: |
+          Compress-Archive -Path "alltherobux3/dist/*" -DestinationPath "AllTheRobux3-Windows.zip" -CompressionLevel Optimal
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: AllTheRobux3-Windows
-          path: alltherobux3/dist/
+          tag_name: windows-build-${{ github.run_number }}
+          name: AllTheRobux3 Windows Build ${{ github.run_number }}
+          files: AllTheRobux3-Windows.zip
+          make_latest: true
