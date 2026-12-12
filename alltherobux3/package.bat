@@ -1,10 +1,9 @@
-
 @echo off
 setlocal
 
 if not exist "data" mkdir "data"
 
-echo [1/2] Compiling source executables...
+echo [1/3] Compiling source executables...
 
 for %%F in (source\*.py) do (
     echo Compiling %%~nxF
@@ -18,12 +17,24 @@ for %%F in (source\*.py) do (
     if errorlevel 1 exit /b 1
 )
 
-echo [2/2] Building installer...
+echo [2/3] Building uninstaller...
+
+pyinstaller --onefile --uac-admin --windowed --noconfirm --clean ^
+    --name "uninst" ^
+    --distpath "data" ^
+    --workpath "build\uninst" ^
+    "uninst.py"
+
+if errorlevel 1 exit /b 1
+
+echo [3/3] Building installer...
 
 pyinstaller --onefile --uac-admin --windowed --noconfirm ^
     --add-data "data;data" ^
     --icon=alltherobuxicon.ico ^
     alltherobux3installer.py
+
+if errorlevel 1 exit /b 1
 
 echo.
 echo Build complete!
